@@ -415,12 +415,6 @@ void pit_write(uint16_t addr, uint8_t val, void *p) {
                         pit->wm[t] = 0;
                         break;
                 }
-                speakval = (((float)pit->l[2] / (float)pit->l[0]) * 0x4000) - 0x2000;
-                //                printf("Speakval now %i\n",speakval);
-                //                if (speakval>0x2000)
-                //                   printf("Speaker overflow - %i %i %04X %04X\n",pit.l[0],pit.l[2],pit.l[0],pit.l[2]);
-                if (speakval > 0x2000)
-                        speakval = 0x2000;
                 /*                if (!pit.l[t])
                                 {
                                         pit.l[t]|=0x10000;
@@ -566,10 +560,8 @@ void pit_speaker_timer(int new_out, int old_out) {
         speaker_update();
 
         l = pit.l[2] ? pit.l[2] : 0x10000;
-        if (l < 25)
-                speakon = 0;
-        else
-                speakon = new_out;
+
+        speakon = new_out;
         ppispeakon = new_out;
 }
 

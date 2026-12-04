@@ -347,7 +347,7 @@ extern uint64_t CGACONST;
 extern uint64_t MDACONST;
 extern uint64_t VGACONST1, VGACONST2;
 extern uint64_t RTCCONST;
-extern int gated, speakval, speakon;
+extern int speakon;
 
 /*Sound Blaster*/
 #define SADLIB 1     /*No DSP*/
