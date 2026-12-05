@@ -156,9 +156,15 @@ void voodoo_use_texture(voodoo_t *voodoo, voodoo_params_t *params, int tmu) {
                         voodoo->texture_last_removed &= (TEX_CACHE_MAX - 1);
                         if (voodoo->texture_cache[tmu][voodoo->texture_last_removed].refcount ==
                                     voodoo->texture_cache[tmu][voodoo->texture_last_removed].refcount_r[0] &&
-                            (voodoo->render_threads == 1 ||
+                            (voodoo->render_threads < 2 ||
                              voodoo->texture_cache[tmu][voodoo->texture_last_removed].refcount ==
-                                     voodoo->texture_cache[tmu][voodoo->texture_last_removed].refcount_r[1]))
+                                     voodoo->texture_cache[tmu][voodoo->texture_last_removed].refcount_r[1]) &&
+                            (voodoo->render_threads < 4 ||
+                             (voodoo->texture_cache[tmu][voodoo->texture_last_removed].refcount ==
+                                     voodoo->texture_cache[tmu][voodoo->texture_last_removed].refcount_r[2] &&
+                              voodoo->texture_cache[tmu][voodoo->texture_last_removed].refcount ==
+                                     voodoo->texture_cache[tmu][voodoo->texture_last_removed].refcount_r[3]))
+                                     )
                                 break;
                 }
                 if (c == TEX_CACHE_MAX)
@@ -464,9 +470,14 @@ void flush_texture_cache(voodoo_t *voodoo, uint32_t dirty_addr, int tmu) {
 
                                                 if (voodoo->texture_cache[tmu][c].refcount !=
                                                             voodoo->texture_cache[tmu][c].refcount_r[0] ||
-                                                    (voodoo->render_threads == 2 &&
+                                                    (voodoo->render_threads >= 2 &&
                                                      voodoo->texture_cache[tmu][c].refcount !=
-                                                             voodoo->texture_cache[tmu][c].refcount_r[1]))
+                                                             voodoo->texture_cache[tmu][c].refcount_r[1]) ||
+                                                    (voodoo->render_threads == 4 &&
+                                                     (voodoo->texture_cache[tmu][c].refcount !=
+                                                             voodoo->texture_cache[tmu][c].refcount_r[2] ||
+                                                     voodoo->texture_cache[tmu][c].refcount !=
+                                                             voodoo->texture_cache[tmu][c].refcount_r[3])))
                                                         wait_for_idle = 1;
 
                                                 voodoo->texture_cache[tmu][c].base = -1;
