@@ -126,6 +126,10 @@ static unsigned int cd_vol_l, cd_vol_r;
 int sound_buf_len = 48000 / 10;
 int sound_gain = 0;
 
+int64_t get_sound_poll_timer_remaining() {
+        return sound_poll_latch - timer_get_remaining_u64(&sound_poll_timer);
+}
+
 void sound_update_buf_length() {
         int new_buf_len = (48000 / (1000 / sound_buf_len)) / 4;
 

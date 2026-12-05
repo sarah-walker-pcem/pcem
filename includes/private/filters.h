@@ -294,4 +294,26 @@ static inline float low_fir_sb16(int i, float NewSample) {
         return out;
 }
 
+extern double speaker_ACoef[3];
+extern double speaker_BCoef[3];
+
+static inline int16_t iir_speaker(int16_t NewSample)
+{
+	static double y[3]; //output samples
+	static double x[3]; //input samples
+
+	//shift the old samples
+	x[2] = x[1];
+	y[2] = y[1];
+	x[1] = x[0];
+	y[1] = y[0];
+
+	//Calculate the new output
+	x[0] = (double)NewSample;
+	y[0] = speaker_ACoef[0] * x[0];
+	y[0] += speaker_ACoef[1] * x[1] - speaker_BCoef[1] * y[1];
+	y[0] += speaker_ACoef[2] * x[2] - speaker_BCoef[2] * y[2];
+
+	return (int16_t)y[0];
+}
 #endif /* _FILTERS_H_ */

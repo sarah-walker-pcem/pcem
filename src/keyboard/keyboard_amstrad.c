@@ -74,11 +74,9 @@ void keyboard_amstrad_write(uint16_t port, uint8_t val, void *priv) {
 
                 timer_process();
 
-                speaker_update();
-                speaker_gated = val & 1;
+                if ((ppi.pb ^ val) & 3)
+                        speaker_update();
                 speaker_enable = val & 2;
-                if (speaker_enable)
-                        was_speaker_enable = 1;
                 pit_set_gate(&pit, 2, val & 1);
 
                 if (val & 0x80)
