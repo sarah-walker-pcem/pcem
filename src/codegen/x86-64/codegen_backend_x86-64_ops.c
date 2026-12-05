@@ -22,12 +22,12 @@
 #define RM_OP_SAR 0x38
 
 static inline void call(codeblock_t *block, uintptr_t func) {
-        uintptr_t diff;
+        int64_t diff;
 
         codegen_alloc_bytes(block, 5);
         diff = func - (uintptr_t)&block_write_data[block_pos + 5];
 
-        if (diff >= -0x80000000 && diff < 0x7fffffff) {
+        if (diff >= -0x80000000ll && diff < 0x7fffffff) {
                 codegen_addbyte(block, 0xE8); /*CALL*/
                 codegen_addlong(block, (uint32_t)diff);
         } else {
@@ -39,12 +39,12 @@ static inline void call(codeblock_t *block, uintptr_t func) {
 }
 
 static inline void jmp(codeblock_t *block, uintptr_t func) {
-        uintptr_t diff;
+        int64_t diff;
 
         codegen_alloc_bytes(block, 5);
         diff = func - (uintptr_t)&block_write_data[block_pos + 5];
 
-        if (diff >= -0x80000000 && diff < 0x7fffffff) {
+        if (diff >= -0x80000000ll && diff < 0x7fffffff) {
                 codegen_addbyte(block, 0xe9); /*JMP*/
                 codegen_addlong(block, (uint32_t)diff);
         } else {
