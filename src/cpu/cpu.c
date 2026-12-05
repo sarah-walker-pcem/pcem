@@ -100,6 +100,7 @@ int is486;
 int CPUID;
 
 uint64_t tsc = 0;
+uint64_t tsc_read_offset = 0;
 
 int timing_rr;
 int timing_mr, timing_mrl;
@@ -1701,6 +1702,18 @@ void cpu_CPUID() {
         }
 }
 
+static void read_tsc() {
+        EAX = (tsc + tsc_read_offset) & 0xffffffff;
+        EDX = (tsc + tsc_read_offset) >> 32;
+}
+
+static void write_tsc() {
+        uint64_t new_tsc;
+
+        new_tsc = EAX | ((uint64_t)EDX << 32);
+        tsc_read_offset = new_tsc - tsc;
+}
+
 void cpu_RDMSR() {
         switch (models[model]->cpu[cpu_manufacturer].cpus[cpu].cpu_type) {
         case CPU_WINCHIP:
@@ -1715,8 +1728,7 @@ void cpu_RDMSR() {
                         EAX = msr.tr12;
                         break;
                 case 0x10:
-                        EAX = tsc & 0xffffffff;
-                        EDX = tsc >> 32;
+                        read_tsc();
                         break;
                 case 0x11:
                         EAX = msr.cesr;
@@ -1739,8 +1751,7 @@ void cpu_RDMSR() {
                 EAX = EDX = 0;
                 switch (ECX) {
                 case 0x10:
-                        EAX = tsc & 0xffffffff;
-                        EDX = tsc >> 32;
+                        read_tsc();
                         break;
                 }
                 break;
@@ -1750,8 +1761,7 @@ void cpu_RDMSR() {
         case CPU_Cx6x86MX:
                 switch (ECX) {
                 case 0x10:
-                        EAX = tsc & 0xffffffff;
-                        EDX = tsc >> 32;
+                        read_tsc();
                         break;
                 }
                 break;
@@ -1763,8 +1773,7 @@ void cpu_RDMSR() {
                 EAX = EDX = 0;
                 switch (ECX) {
                 case 0x10:
-                        EAX = tsc & 0xffffffff;
-                        EDX = tsc >> 32;
+                        read_tsc();
                         break;
                 }
                 break;
@@ -1775,8 +1784,7 @@ void cpu_RDMSR() {
                 EAX = EDX = 0;
                 switch (ECX) {
                 case 0x10:
-                        EAX = tsc & 0xffffffff;
-                        EDX = tsc >> 32;
+                        read_tsc();
                         break;
 
                 case 0x174:
@@ -1809,7 +1817,7 @@ void cpu_WRMSR() {
                         msr.tr12 = EAX & 0x228;
                         break;
                 case 0x10:
-                        tsc = EAX | ((uint64_t)EDX << 32);
+                        write_tsc();
                         break;
                 case 0x11:
                         msr.cesr = EAX & 0xff00ff;
@@ -1846,7 +1854,7 @@ void cpu_WRMSR() {
         case CPU_PENTIUMMMX:
                 switch (ECX) {
                 case 0x10:
-                        tsc = EAX | ((uint64_t)EDX << 32);
+                        write_tsc();
                         break;
                 }
                 break;
@@ -1856,7 +1864,7 @@ void cpu_WRMSR() {
         case CPU_Cx6x86MX:
                 switch (ECX) {
                 case 0x10:
-                        tsc = EAX | ((uint64_t)EDX << 32);
+                        write_tsc();
                         break;
                 }
                 break;
@@ -1867,7 +1875,7 @@ void cpu_WRMSR() {
         case CPU_K6_3P:
                 switch (ECX) {
                 case 0x10:
-                        tsc = EAX | ((uint64_t)EDX << 32);
+                        write_tsc();
                         break;
                 }
                 break;
@@ -1877,7 +1885,7 @@ void cpu_WRMSR() {
         case CPU_CELERON_A:
                 switch (ECX) {
                 case 0x10:
-                        tsc = EAX | ((uint64_t)EDX << 32);
+                        write_tsc();
                         break;
 
                 case 0x174:

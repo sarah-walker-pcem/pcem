@@ -143,6 +143,7 @@ extern int cpu_waitstates;
 extern int cpu_cache_int_enabled, cpu_cache_ext_enabled;
 
 extern uint64_t tsc;
+extern uint64_t tsc_read_offset;
 
 void cyrix_write(uint16_t addr, uint8_t val, void *priv);
 uint8_t cyrix_read(uint16_t addr, void *priv);

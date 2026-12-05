@@ -165,6 +165,7 @@ void timer_reset() {
 
         timer_target = 0;
         tsc = 0;
+        tsc_read_offset = 0;
         timer_head = NULL;
         num_timers = 0;
 }

@@ -10,8 +10,8 @@ static int opRDTSC(uint32_t fetchdat) {
                 x86gpf("RDTSC when TSD set and CPL != 0", 0);
                 return 1;
         }
-        EAX = tsc & 0xffffffff;
-        EDX = tsc >> 32;
+        EAX = (tsc + tsc_read_offset) & 0xffffffff;
+        EDX = (tsc + tsc_read_offset) >> 32;
         CLOCK_CYCLES(1);
         return 0;
 }
