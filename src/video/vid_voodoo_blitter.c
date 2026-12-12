@@ -195,13 +195,40 @@ void voodoo_v2_blit_start(voodoo_t *voodoo) {
                                 dst = (uint16_t *)&voodoo->fb_mem[dst_base_addr + dst_y * dst_stride];
 
                         for (x = 0; x <= size_x; x++) {
+                                uint16_t src_dat = voodoo->bltColorFg;
+                                uint16_t dst_dat = dst[dst_x];
+                                int rop = 0;
+
                                 if (voodoo->bltCommand & BLIT_CLIPPING_ENABLED) {
                                         if (dst_x < voodoo->bltClipLeft || dst_x >= voodoo->bltClipRight ||
                                             dst_y < voodoo->bltClipLowY || dst_y >= voodoo->bltClipHighY)
                                                 goto skip_pixel_fill;
                                 }
 
-                                dst[dst_x] = voodoo->bltColorFg;
+                                if (voodoo->bltCommand & BLIT_SRC_CHROMA) {
+                                        int r = (src_dat >> 11);
+                                        int g = (src_dat >> 5) & 0x3f;
+                                        int b = src_dat & 0x1f;
+
+                                        if (r >= voodoo->bltSrcChromaMinR && r <= voodoo->bltSrcChromaMaxR &&
+                                            g >= voodoo->bltSrcChromaMinG && g <= voodoo->bltSrcChromaMaxG &&
+                                            b >= voodoo->bltSrcChromaMinB && b <= voodoo->bltSrcChromaMaxB)
+                                                rop |= BLIT_ROP_SRC_PASS;
+                                }
+                                if (voodoo->bltCommand & BLIT_DST_CHROMA) {
+                                        int r = (dst_dat >> 11);
+                                        int g = (dst_dat >> 5) & 0x3f;
+                                        int b = dst_dat & 0x1f;
+
+                                        if (r >= voodoo->bltDstChromaMinR && r <= voodoo->bltDstChromaMaxR &&
+                                            g >= voodoo->bltDstChromaMinG && g <= voodoo->bltDstChromaMaxG &&
+                                            b >= voodoo->bltDstChromaMinB && b <= voodoo->bltDstChromaMaxB)
+                                                rop |= BLIT_ROP_DST_PASS;
+                                }
+
+                                MIX(src_dat, dst_dat, voodoo->bltRop[rop]);
+
+                                dst[dst_x] = dst_dat;
                         skip_pixel_fill:
                                 dst_x += x_dir;
                         }
