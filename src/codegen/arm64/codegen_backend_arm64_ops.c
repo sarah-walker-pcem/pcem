@@ -175,6 +175,7 @@
 #define OPCODE_SQSUB_V4H (0x0e602c00)
 #define OPCODE_SQXTN_V8B_8H (0x0e214800)
 #define OPCODE_SQXTN_V4H_4S (0x0e614800)
+#define OPCODE_SQXTUN_V8B_8H (0x2e212800)
 #define OPCODE_SHL_VD (0x0f005400)
 #define OPCODE_SHL_VQ (0x4f005400)
 #define OPCODE_SHRN (0x0f008400)
@@ -940,6 +941,10 @@ void host_arm64_SQXTN_V8B_8H(codeblock_t *block, int dst_reg, int src_reg) {
 }
 void host_arm64_SQXTN_V4H_4S(codeblock_t *block, int dst_reg, int src_reg) {
         codegen_addlong(block, OPCODE_SQXTN_V4H_4S | Rd(dst_reg) | Rn(src_reg));
+}
+
+void host_arm64_SQXTUN_V8B_8H(codeblock_t *block, int dst_reg, int src_reg) {
+        codegen_addlong(block, OPCODE_SQXTUN_V8B_8H | Rd(dst_reg) | Rn(src_reg));
 }
 
 void host_arm64_SHL_V4H(codeblock_t *block, int dst_reg, int src_n_reg, int shift) {

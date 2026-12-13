@@ -656,13 +656,13 @@ static int codegen_MMX_ENTER(codeblock_t *block, uop_t *uop) {
         host_arm64_call(block, x86_int);
         host_arm64_B(block, codegen_exit_rout);
 
-        host_arm64_branch_set_offset(branch_ptr, &block->data[block_pos]);
+        host_arm64_branch_set_offset(branch_ptr, &block_write_data[block_pos]);
 
         host_arm64_mov_imm(block, REG_TEMP, 0x01010101);
         host_arm64_STR_IMM_W(block, REG_TEMP, REG_CPUSTATE, (uintptr_t)&cpu_state.tag[0] - (uintptr_t)&cpu_state);
         host_arm64_STR_IMM_W(block, REG_TEMP, REG_CPUSTATE, (uintptr_t)&cpu_state.tag[4] - (uintptr_t)&cpu_state);
         host_arm64_STR_IMM_W(block, REG_WZR, REG_CPUSTATE, (uintptr_t)&cpu_state.TOP - (uintptr_t)&cpu_state);
-        host_arm64_STRB_IMM(block, REG_WZR, REG_CPUSTATE, (uintptr_t)&cpu_state.ismmx - (uintptr_t)&cpu_state);
+        host_arm64_STRB_IMM(block, REG_TEMP, REG_CPUSTATE, (uintptr_t)&cpu_state.ismmx - (uintptr_t)&cpu_state);
 
         return 0;
 }
@@ -1229,8 +1229,8 @@ static int codegen_PACKUSWB(codeblock_t *block, uop_t *uop) {
         int dest_size = IREG_GET_SIZE(uop->dest_reg_a_real), src_size_b = IREG_GET_SIZE(uop->src_reg_b_real);
 
         if (REG_IS_Q(dest_size) && REG_IS_Q(src_size_b) && uop->dest_reg_a_real == uop->src_reg_a_real) {
-                host_arm64_UQXTN_V8B_8H(block, REG_V_TEMP, src_reg_b);
-                host_arm64_UQXTN_V8B_8H(block, dest_reg, dest_reg);
+                host_arm64_SQXTUN_V8B_8H(block, REG_V_TEMP, src_reg_b);
+                host_arm64_SQXTUN_V8B_8H(block, dest_reg, dest_reg);
                 host_arm64_ZIP1_V2S(block, dest_reg, dest_reg, REG_V_TEMP);
         } else
                 fatal("PACKUSWB %02x %02x %02x\n", uop->dest_reg_a_real, uop->src_reg_a_real, uop->src_reg_b_real);
