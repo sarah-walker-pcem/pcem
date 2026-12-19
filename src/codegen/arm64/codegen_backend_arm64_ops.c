@@ -36,11 +36,14 @@
 #define CSEL_COND(cond) ((cond) << 12)
 
 #define OPCODE_SHIFT 24
+#define OPCODE_MASK (0xff << OPCODE_SHIFT)
+
 #define OPCODE_ADD_IMM (0x11 << OPCODE_SHIFT)
 #define OPCODE_ADDX_IMM (0x91 << OPCODE_SHIFT)
 #define OPCODE_ADR (0x10 << OPCODE_SHIFT)
 #define OPCODE_B (0x14 << OPCODE_SHIFT)
 #define OPCODE_BCOND (0x54 << OPCODE_SHIFT)
+#define OPCODE_BL (0x94 << OPCODE_SHIFT)
 #define OPCODE_CBNZ (0xb5 << OPCODE_SHIFT)
 #define OPCODE_CBZ (0xb4 << OPCODE_SHIFT)
 #define OPCODE_CMN_IMM (0x31 << OPCODE_SHIFT)
@@ -411,6 +414,17 @@ void host_arm64_BFI(codeblock_t *block, int dst_reg, int src_reg, int lsb, int w
         codegen_addlong(block, OPCODE_BFI | Rd(dst_reg) | Rn(src_reg) | IMMN(0) | IMMR((32 - lsb) & 31) | IMMS((width - 1) & 31));
 }
 
+void host_arm64_BL(codeblock_t *block, void *dest) {
+        int offset;
+
+        codegen_alloc(block, 4);
+        offset = (uintptr_t)dest - (uintptr_t)&block_write_data[block_pos];
+
+        if (!offset_is_26bit(offset))
+                fatal("host_arm64_BL - offset out of range %x\n", offset);
+        codegen_addlong(block, OPCODE_BL | OFFSET26(offset));
+}
+
 void host_arm64_BLR(codeblock_t *block, int addr_reg) { codegen_addlong(block, OPCODE_BLR | Rn(addr_reg)); }
 
 uint32_t *host_arm64_BCC_(codeblock_t *block) {
@@ -509,9 +523,24 @@ uint32_t *host_arm64_BNE_short(codeblock_t *block) {
         return (uint32_t *)&block_write_data[block_pos - 4];
 }
 
+uint32_t *host_arm64_BEQ_short(codeblock_t *block) {
+        codegen_alloc(block, 8);
+        codegen_addlong(block, OPCODE_BCOND | COND_EQ);
+        return (uint32_t *)&block_write_data[block_pos - 4];
+}
+uint32_t *host_arm64_BNE_short(codeblock_t *block) {
+        codegen_alloc(block, 8);
+        codegen_addlong(block, OPCODE_BCOND | COND_NE);
+        return (uint32_t *)&block_write_data[block_pos - 4];
+}
+
 void host_arm64_branch_set_offset(uint32_t *opcode, void *dest) {
         int offset = (uintptr_t)dest - (uintptr_t)opcode;
-        *opcode |= OFFSET26(offset);
+
+        if ((*opcode & OPCODE_MASK) == OPCODE_BCOND)
+                *opcode |= OFFSET19(offset);
+        else
+                *opcode |= OFFSET26(offset);
 }
 
 void host_arm64_BR(codeblock_t *block, int addr_reg) { codegen_addlong(block, OPCODE_BR | Rn(addr_reg)); }
@@ -1139,13 +1168,27 @@ void host_arm64_ZIP2_V2S(codeblock_t *block, int dst_reg, int src_n_reg, int src
 }
 
 void host_arm64_call(codeblock_t *block, void *dst_addr) {
-        host_arm64_MOVX_IMM(block, REG_X16, (uint64_t)dst_addr);
-        host_arm64_BLR(block, REG_X16);
+        int offset;
+
+        offset = (uintptr_t)dst_addr - (uintptr_t)&block_write_data[block_pos];
+        if (offset_is_26bit(offset))
+                host_arm64_BL(block, dst_addr);
+        else {
+                host_arm64_MOVX_IMM(block, REG_X16, (uint64_t)dst_addr);
+                host_arm64_BLR(block, REG_X16);
+        }
 }
 
 void host_arm64_jump(codeblock_t *block, uintptr_t dst_addr) {
-        host_arm64_MOVX_IMM(block, REG_X16, (uint64_t)dst_addr);
-        host_arm64_BR(block, REG_X16);
+        int offset;
+
+        offset = (uintptr_t)dst_addr - (uintptr_t)&block_write_data[block_pos];
+        if (offset_is_26bit(offset))
+                host_arm64_B(block, (void *)dst_addr);
+        else {
+                host_arm64_MOVX_IMM(block, REG_X16, (uint64_t)dst_addr);
+                host_arm64_BR(block, REG_X16);
+        }
 }
 
 void host_arm64_mov_imm(codeblock_t *block, int reg, uint32_t imm_data) {
