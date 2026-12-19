@@ -46,6 +46,10 @@ uint32_t *host_arm64_BPL_(codeblock_t *block);
 uint32_t *host_arm64_BVC_(codeblock_t *block);
 uint32_t *host_arm64_BVS_(codeblock_t *block);
 
+/*Should only be used when target is guaranteed to be +/- 1 MB*/
+uint32_t *host_arm64_BEQ_short(codeblock_t *block);
+uint32_t *host_arm64_BNE_short(codeblock_t *block);
+
 void host_arm64_branch_set_offset(uint32_t *opcode, void *dest);
 
 void host_arm64_BR(codeblock_t *block, int addr_reg);

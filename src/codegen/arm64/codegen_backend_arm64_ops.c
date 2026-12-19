@@ -498,6 +498,17 @@ uint32_t *host_arm64_BVS_(codeblock_t *block) {
         return (uint32_t *)&block_write_data[block_pos - 4];
 }
 
+uint32_t *host_arm64_BEQ_short(codeblock_t *block) {
+        codegen_alloc(block, 8);
+        codegen_addlong(block, OPCODE_BCOND | COND_EQ);
+        return (uint32_t *)&block_write_data[block_pos - 4];
+}
+uint32_t *host_arm64_BNE_short(codeblock_t *block) {
+        codegen_alloc(block, 8);
+        codegen_addlong(block, OPCODE_BCOND | COND_NE);
+        return (uint32_t *)&block_write_data[block_pos - 4];
+}
+
 void host_arm64_branch_set_offset(uint32_t *opcode, void *dest) {
         int offset = (uintptr_t)dest - (uintptr_t)opcode;
         *opcode |= OFFSET26(offset);
